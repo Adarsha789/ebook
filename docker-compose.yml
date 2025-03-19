@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+#  container name -> bks-app
+  bks-app:
+    image: book_recommendation_system:bksv1
+    ports:
+#      application is running in port 8181 and can be access from 8787
+      - "8787:8181"
+    build:
+#      context -> . means it look for the Dockerfile to build (we can give specific path of Dockerfile also)
+      context: .
+    container_name: bks-app
+    environment:
+#      docker postgres container name -> postgres-postgres-1
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres_postgres_1:5432/ebook
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    restart: unless-stopped
+    volumes:
+      - ./src/main/resources/templates:/app/templates # Mount templates directory
+    networks:
+      - ebook_network
+
+networks:
+  ebook_network:
+    external: true
+
+#  docker build -t book_recommendation_system:bksv1 .
